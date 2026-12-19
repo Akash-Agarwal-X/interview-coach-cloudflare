@@ -10,10 +10,10 @@
  *   - A triage run is 4 model calls. Each sends <= 10,000 characters of
  *     evidence (<= 5,000 tokens) plus a short system prompt and the earlier
  *     steps' short outputs, and the four calls may produce <= 1,700 output
- *     tokens in total. Worst case is about 1,000 Neurons, so roughly 10 runs
+ *     tokens in total. Worst case is about 1,020 Neurons, so roughly 9 runs
  *     a day fit in the free quota (more with realistic token counts).
  *   - A chat turn sends <= 8,000 characters of history and produces <= 350
- *     tokens: about 130 Neurons worst case.
+ *     tokens: about 190 Neurons worst case.
  *   - No single call comes close to the 24,000-token window.
  *
  * The numbers are tested in schema.test.ts, so changing a limit below that
