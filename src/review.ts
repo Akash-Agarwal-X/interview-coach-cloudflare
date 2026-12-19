@@ -8,8 +8,18 @@ async function ask(env: Env, system: string, transcript: string, max = 500): Pro
       { role: "user", content: transcript },
     ],
     max_tokens: max,
-  })) as { response?: string };
-  return (out.response ?? "").trim();
+  })) as { response?: unknown };
+  return replyText(out.response);
+}
+
+/**
+ * Workers AI normally returns the reply as a string, but when the model's
+ * answer is valid JSON it can hand back the parsed object instead.
+ */
+export function replyText(response: unknown): string {
+  if (typeof response === "string") return response.trim();
+  if (response == null) return "";
+  return JSON.stringify(response);
 }
 
 /** Pulls the first {...} block out of a model reply, which may wrap JSON in prose. */

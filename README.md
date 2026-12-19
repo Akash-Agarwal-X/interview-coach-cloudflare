@@ -4,6 +4,8 @@ An AI-powered mock-interview coach built only on Cloudflare's platform, for the 
 
 You tell it a role and what to practise (behavioural, coding, system design). It asks one question at a time, gives short feedback on each answer, and remembers the whole session. When you finish, it reviews the session and gives a score, strengths and things to work on.
 
+**Live demo:** https://interview-coach.akashagarwal2908.workers.dev
+
 ## How it maps to the brief
 
 | Requirement | What I used |
