@@ -34,3 +34,9 @@ Assistant: wrote `src/session.ts`, `src/runs.ts` (pure helpers), `src/env.ts` an
 
 Assistant: wrote `src/triage.ts` (the Workflow) and `src/steps.ts` (pure helpers), tightened the prompts to treat earlier step output as untrusted too, and added tests including one that runs the whole Workflow against fakes.
 
+## Prompt 5
+
+> Now write src/index.ts with routes: POST/GET/DELETE /api/session, POST /api/chat (SSE), POST /api/triage, GET /api/triage/:runId. Requirements: attach nosniff, Referrer-Policy and Cache-Control: no-store to every /api/* response in code; verify Origin or Sec-Fetch-Site same-origin on every state-changing route including DELETE; require application/json on bodies; validate message kind (evidence or question) and size; apply the two ratelimits bindings per IP; never leak internal errors. Add pure helpers (origin check, cookie parsing) in a separate file with unit tests. Typecheck, test, summarize.
+
+Assistant: wrote `src/http.ts` (pure helpers) and `src/index.ts` (the Worker) with tests for both, including the routes run against a fake environment.
+
