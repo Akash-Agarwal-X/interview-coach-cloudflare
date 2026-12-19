@@ -22,3 +22,9 @@ Assistant: checked the Cloudflare types in a scratch folder (nothing added to th
 
 Assistant: created the config, `src/schema.ts`, `src/prompts.ts` and their unit tests; typecheck and tests run.
 
+## Prompt 3
+
+> Now write src/session.ts, the SQLite-backed Durable Object (one per session). Tables for messages and triage runs. Methods: get state, chat (validate caps; one in-flight reply per session; stream with stream:true and tee() so the reply is saved even if the client disconnects, marking it partial on upstream error), reset, run completion/failure callbacks, stale-run reaping. Do the start-triage check-and-insert atomically inside the DO, with run ids <= 100 chars built from session, last user message id and an attempt number: reuse a running or done run for the same snapshot, allow a new attempt after a failed one, enforce a 60s cooldown for new runs, and treat an error whose message contains "(instance.already_exists)" as an existing run. Add unit-testable pure helpers where possible. Typecheck, test, summarize.
+
+Assistant: wrote `src/session.ts`, `src/runs.ts` (pure helpers), `src/env.ts` and `src/runs.test.ts`; typecheck and tests run.
+
