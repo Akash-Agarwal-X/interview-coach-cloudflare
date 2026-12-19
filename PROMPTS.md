@@ -12,3 +12,13 @@ Built with Claude Code. Each entry is one of my prompts, word for word, followed
 
 Assistant: checked the Cloudflare types in a scratch folder (nothing added to the repo) and proposed a plan. No code written.
 
+## Prompt 2
+
+> Plan approved. Deploy as a new Worker named incident-triage. Use cookie sessions (HttpOnly, SameSite=Strict, Secure on HTTPS). Include the lightweight voice-to-text button (fills the textarea only, feature-detected, no audio sent to our server).
+>
+> Constraints: the model @cf/meta/llama-3.3-70b-instruct-fp8-fast has a 24,000-token context and costs about 26,668 Neurons per 1M input tokens and 204,805 per 1M output tokens, against a 10,000 Neurons/day free quota, so keep max_tokens and evidence truncation tight and document the budget maths. Don't combine JSON Mode with streaming. Keep schemas flat. Handle "JSON Mode couldn't be met" errors cleanly. Configure Durable Objects with migrations/new_sqlite_classes only (not the newer exports). Rate limiting uses the ratelimits binding with a string-integer namespace_id and period 10 or 60, as a coarse edge guard.
+>
+> Now create only: package.json, tsconfig, wrangler.jsonc, src/schema.ts (types, limits, flat JSON schemas, strict validators), src/prompts.ts (untrusted-evidence wrapping, tag neutralization, evidence and history budgeting) and unit tests for them. No Durable Object, Workflow or routes yet. Run typecheck and tests, then summarize.
+
+Assistant: created the config, `src/schema.ts`, `src/prompts.ts` and their unit tests; typecheck and tests run.
+

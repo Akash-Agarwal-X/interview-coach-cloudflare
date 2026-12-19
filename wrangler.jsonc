@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "incident-triage",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./public" },
+  "ai": { "binding": "AI" },
+  // Durable Objects use `migrations` with `new_sqlite_classes` only (never the
+  // declarative `exports`, which is mutually exclusive with `migrations`).
+  // SQLite-backed is also the only kind the Workers Free plan allows.
+  "durable_objects": {
+    "bindings": [{ "name": "SESSION", "class_name": "TriageSession" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TriageSession"] }],
+  "workflows": [
+    { "name": "incident-triage-run", "binding": "TRIAGE", "class_name": "TriageRun" }
+  ],
+  // A coarse per-IP guard at the edge (period must be 10 or 60 seconds).
+  // The strict limits live inside the Durable Object.
+  "ratelimits": [
+    { "name": "CHAT_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "TRIAGE_LIMIT", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}

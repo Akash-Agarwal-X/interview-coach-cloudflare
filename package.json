@@ -1,0 +1,19 @@
+{
+  "name": "incident-triage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI incident and AppSec triage assistant on Cloudflare Workers AI, Workflows and Durable Objects",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
+  }
+}
