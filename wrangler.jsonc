@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "interview-coach",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./public" },
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [{ "name": "SESSION", "class_name": "CoachSession" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CoachSession"] }],
+  "workflows": [
+    { "name": "session-review", "binding": "REVIEW", "class_name": "SessionReview" }
+  ],
+  "observability": { "enabled": true }
+}
