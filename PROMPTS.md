@@ -1,6 +1,8 @@
 # Prompt history
 
-Built with Claude Code. Each entry is one of my prompts, word for word, followed by a one-line note of what the assistant did.
+Built with Claude Code (Claude Sonnet 5.5) in one session, in a repo that was emptied first. Each entry below is a prompt as I sent it, word for word, followed by a one-line note of what the assistant did.
+
+How the prompts came about: the sequence of nine prompts was drafted with Claude's help (I asked it for a step-by-step plan I could send one at a time), then I sent them in order, and Claude wrote the code in response. The design, the decisions at each step and the review of the results were part of that same conversation. An earlier, different version of this app (an interview coach) was built in this repo first. It was discarded and the repo emptied before the prompts below began, so those earlier prompts are not listed.
 
 ## Prompt 1
 
@@ -58,3 +60,8 @@ Assistant: ran the three checks, reviewed the code against the security list, fi
 
 Assistant: deployed incident-triage and ran the live tests with curl. Found and fixed three bugs (numeric tokens from Workers AI were dropped or altered; key facts came back as fragments; replies cut off at the token limit were marked complete), redeployed, and re-verified. Forced-failure test ran on a throwaway copy, since deleted.
 
+## Prompt 9
+
+> Write the README (what it is, how each required component maps to the code, the Neuron budget maths, security notes, honest limits, how to run and deploy). Make sure PROMPTS.md matches this session, then commit and push to the GitHub repo.
+
+Assistant: wrote README.md, added the provenance note at the top of this file, then committed and pushed.
