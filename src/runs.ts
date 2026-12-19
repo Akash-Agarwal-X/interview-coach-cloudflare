@@ -64,10 +64,29 @@ export function decideTriageStart(
  * lines, then "data: [DONE]") and accumulates the reply text. Chunks can split
  * a line anywhere, so it buffers until it has whole lines.
  */
+/**
+ * The text in one streamed chunk. Workers AI sends the same text twice: in
+ * choices[0].delta.content (always the exact string) and in "response", where a
+ * token that looks like a number is turned into a JSON number (".113" arrives as
+ * 0.113, which loses the original text). So prefer the delta, then a string
+ * "response", and use a number only as a last resort.
+ */
+export function pieceOf(chunk: unknown): string {
+  if (typeof chunk !== "object" || chunk === null) return "";
+  const c = chunk as { response?: unknown; choices?: unknown };
+  const first = Array.isArray(c.choices) ? (c.choices[0] as { delta?: { content?: unknown } } | undefined) : undefined;
+  const delta = first?.delta?.content;
+  if (typeof delta === "string") return delta;
+  if (typeof c.response === "string") return c.response;
+  return typeof c.response === "number" && Number.isFinite(c.response) ? String(c.response) : "";
+}
+
 export class ReplyCollector {
   text = "";
   /** True once the model's "[DONE]" marker was seen: the reply is complete. */
   done = false;
+  /** True if the model stopped because it hit the token limit, so the reply ends mid-thought. */
+  truncated = false;
   private buffer = "";
 
   push(chunk: string): void {
@@ -92,8 +111,9 @@ export class ReplyCollector {
       return;
     }
     try {
-      const piece = (JSON.parse(payload) as { response?: unknown }).response;
-      if (typeof piece === "string") this.text += piece;
+      const chunk = JSON.parse(payload) as { choices?: Array<{ finish_reason?: unknown }> };
+      this.text += pieceOf(chunk);
+      if (Array.isArray(chunk?.choices) && chunk.choices[0]?.finish_reason === "length") this.truncated = true;
     } catch {
       // a keep-alive or partial line: ignore it
     }

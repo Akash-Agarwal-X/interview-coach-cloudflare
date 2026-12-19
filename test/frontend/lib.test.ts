@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SseParser, countLabel, errorText, severityClass, suggestKind } from "../../public/lib.js";
+import { SseParser, pieceOf, countLabel, errorText, severityClass, suggestKind } from "../../public/lib.js";
 
 describe("suggestKind", () => {
   it("calls short single-line text a question", () => {
@@ -39,9 +39,31 @@ describe("SseParser", () => {
     expect(p.flush()).toEqual(["tail"]);
     expect(p.done).toBe(false);
   });
+  it("keeps tokens the model sends as JSON numbers (seen live: \"response\":113.9)", () => {
+    const p = new SseParser();
+    const got = p.push('data: {"response":" address 203"}\n\ndata: {"response":".0."}\n\ndata: {"response":113.9}\n\ndata: {"response":", which"}\n\n');
+    expect(got.join("")).toBe(" address 203.0.113.9, which");
+  });
+  it("uses the exact delta text when \"response\" was turned into a number (seen live: .113 arrived as 0.113)", () => {
+    const real = (response: unknown, delta: string) => `data: ${JSON.stringify({ choices: [{ delta: { content: delta } }], response })}\n\n`;
+    const p = new SseParser();
+    const got = p.push(real(" 203", " 203") + real(".0", ".0") + real(0.113, ".113") + real(113.9, "113.9"));
+    expect(got.join("")).toBe(" 203.0.113113.9");
+    expect(pieceOf({ response: 113.9 })).toBe("113.9");
+    expect(pieceOf({ usage: {} })).toBe("");
+  });
+  it("notes a reply that stopped at the model's token limit", () => {
+    const line = (finish: string | null) => `data: ${JSON.stringify({ choices: [{ delta: { content: "x" }, finish_reason: finish }] })}\n\n`;
+    const cut = new SseParser();
+    cut.push(line(null) + line("length") + "data: [DONE]\n\n");
+    expect(cut.truncated).toBe(true);
+    const ok = new SseParser();
+    ok.push(line(null) + line("stop") + "data: [DONE]\n\n");
+    expect(ok.truncated).toBe(false);
+  });
   it("ignores junk", () => {
     const p = new SseParser();
-    expect(p.push(': ping\n\ndata: nope\n\ndata: {"response": 3}\n\n' + sse("ok"))).toEqual(["ok"]);
+    expect(p.push(': ping\n\ndata: nope\n\ndata: {"response": null}\n\ndata: {"response": true}\n\n' + sse("ok"))).toEqual(["ok"]);
   });
 });
 

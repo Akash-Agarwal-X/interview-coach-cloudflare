@@ -188,8 +188,9 @@ function oneOf<T extends string>(v: unknown, allowed: readonly T[], field: strin
 
 export function validateSummary(x: unknown): Summary {
   const r = record(x);
-  const keyFacts = list(r.key_facts, "key_facts", 6);
-  if (!keyFacts.length) throw new SchemaError("key_facts is empty");
+  // Drop fragments such as ":401" or a bare timestamp: a fact is a sentence of at least four words.
+  const keyFacts = list(r.key_facts, "key_facts", 6).filter((f) => f.split(/\s+/).length >= 4);
+  if (!keyFacts.length) throw new SchemaError("key_facts has no complete sentence");
   return { title: text(r.title, "title", 120), summary: text(r.summary, "summary", 900), impact: text(r.impact, "impact", 400), keyFacts };
 }
 

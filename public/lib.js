@@ -17,10 +17,29 @@ export function suggestKind(text) {
  * Reads the server-sent-event stream from /api/chat ("data: {"response":"..."}"
  * lines, then "data: [DONE]"). Chunks can split a line anywhere.
  */
+/**
+ * The text in one streamed chunk. Workers AI sends it twice: in
+ * choices[0].delta.content (always the exact string) and in "response", where a
+ * token that looks like a number is turned into a JSON number (".113" arrives as
+ * 0.113, losing the original text). Prefer the delta, then a string "response",
+ * and use a number only as a last resort.
+ * @param {any} chunk
+ * @returns {string}
+ */
+export function pieceOf(chunk) {
+  if (typeof chunk !== "object" || chunk === null) return "";
+  const delta = chunk.choices?.[0]?.delta?.content;
+  if (typeof delta === "string") return delta;
+  if (typeof chunk.response === "string") return chunk.response;
+  return typeof chunk.response === "number" && Number.isFinite(chunk.response) ? String(chunk.response) : "";
+}
+
 export class SseParser {
   constructor() {
     /** True once "[DONE]" has been seen: the reply is complete. */
     this.done = false;
+    /** True if the model stopped at its token limit, so the reply ends mid-thought. */
+    this.truncated = false;
     this.buffer = "";
   }
 
@@ -59,8 +78,9 @@ export class SseParser {
       return "";
     }
     try {
-      const piece = JSON.parse(payload).response;
-      return typeof piece === "string" ? piece : "";
+      const chunk = JSON.parse(payload);
+      if (chunk?.choices?.[0]?.finish_reason === "length") this.truncated = true;
+      return pieceOf(chunk);
     } catch {
       return "";
     }

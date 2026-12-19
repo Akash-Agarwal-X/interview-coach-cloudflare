@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LIMITS } from "./schema";
-import { MAX_RUN_ID, ReplyCollector, SESSION_ID, decideTriageStart, isAlreadyExists, isRunId, makeRunId } from "./runs";
+import { MAX_RUN_ID, ReplyCollector, pieceOf, SESSION_ID, decideTriageStart, isAlreadyExists, isRunId, makeRunId } from "./runs";
 
 const SID = "0123456789abcdef0123456789abcdef";
 
@@ -76,6 +76,13 @@ describe("decideTriageStart", () => {
 });
 
 describe("ReplyCollector", () => {
+  it("keeps tokens sent as JSON numbers (seen live: \"response\":113.9) and ignores non-text values", () => {
+    const c = new ReplyCollector();
+    c.push('data: {"response":"IP 203"}\n\ndata: {"response":".0."}\n\ndata: {"response":113.9}\n\ndata: {"response":null}\n\ndata: {"response":true}\n\ndata: [DONE]\n\n');
+    expect(c.text).toBe("IP 203.0.113.9");
+    expect(c.done).toBe(true);
+  });
+
   const sse = (...pieces: string[]) => pieces.map((p) => `data: ${JSON.stringify({ response: p })}\n\n`).join("");
 
   it("joins the pieces of a streamed reply and notes when it is complete", () => {
@@ -108,9 +115,51 @@ describe("ReplyCollector", () => {
     c.flush();
     expect(c.text).toBe("end");
   });
-  it("ignores junk lines, comments, non-string pieces and usage stats", () => {
+  it("ignores junk lines, comments, non-text pieces (objects, arrays) and usage stats", () => {
     const c = new ReplyCollector();
-    c.push(": keep-alive\n\ndata: not json\n\ndata: {\"response\": 5}\n\ndata: {\"usage\":{\"x\":1}}\n\n" + sse("ok"));
+    c.push(": keep-alive\n\ndata: not json\n\ndata: {\"response\": {\"a\":1}}\n\ndata: {\"response\": [1]}\n\ndata: {\"usage\":{\"x\":1}}\n\n" + sse("ok"));
     expect(c.text).toBe("ok");
+  });
+});
+
+describe("pieceOf / real Workers AI chunks (captured live)", () => {
+  const real = (response: unknown, delta: string) =>
+    `data: ${JSON.stringify({ choices: [{ index: 0, delta: { content: delta } }], response })}\n\n`;
+
+  it("uses the exact delta text when the model's \"response\" was turned into a number", () => {
+    const c = new ReplyCollector();
+    // ".113" arrives as the number 0.113, "113.9" as 113.9, "0" as 0
+    c.push(real(" 203", " 203") + real(".0", ".0") + real(0.113, ".113") + real(0, "0") + real(113.9, "113.9") + "data: [DONE]\n\n");
+    expect(c.text).toBe(" 203.0.1130113.9");
+  });
+  it("falls back to a string response, then to a number, then to nothing", () => {
+    expect(pieceOf({ response: "hi" })).toBe("hi");
+    expect(pieceOf({ response: 113.9 })).toBe("113.9");
+    expect(pieceOf({ response: "x", choices: [{ delta: { content: "y" } }] })).toBe("y");
+    expect(pieceOf({ response: "x", choices: [{ delta: {} }] })).toBe("x");
+    expect(pieceOf({ choices: [] })).toBe("");
+    expect(pieceOf({ usage: { neurons: 1 } })).toBe("");
+    expect(pieceOf(null)).toBe("");
+    expect(pieceOf("str")).toBe("");
+  });
+  it("does not double count the usage-only chunks that come last", () => {
+    const c = new ReplyCollector();
+    c.push(real("ok", "ok") + 'data: {"choices":[],"usage":{"neurons":0}}\n\ndata: {"response":"","usage":{"neurons":52}}\n\ndata: [DONE]\n\n');
+    expect(c.text).toBe("ok");
+  });
+});
+
+describe("ReplyCollector truncation (finish_reason seen live)", () => {
+  const chunk = (delta: string, finish: string | null) => `data: ${JSON.stringify({ choices: [{ delta: { content: delta }, finish_reason: finish }], response: delta })}\n\n`;
+  it("flags a reply that stopped at the token limit, even though [DONE] followed", () => {
+    const c = new ReplyCollector();
+    c.push(chunk("Step 3: Analyze (Time:", null) + chunk("", "length") + "data: [DONE]\n\n");
+    expect(c.done).toBe(true);
+    expect(c.truncated).toBe(true);
+  });
+  it("does not flag a normal finish", () => {
+    const c = new ReplyCollector();
+    c.push(chunk("All good.", null) + chunk("", "stop") + "data: [DONE]\n\n");
+    expect(c.truncated).toBe(false);
   });
 });

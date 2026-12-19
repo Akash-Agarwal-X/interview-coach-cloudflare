@@ -22,7 +22,7 @@ vi.mock("cloudflare:workflows", () => ({
 const { TriageRun } = await import("./triage");
 
 const GOOD = {
-  summary: { title: "DB outage", summary: "Primary DB went away.", impact: "Checkout is down.", key_facts: ["12:01 connection refused", "pool exhausted"] },
+  summary: { title: "DB outage", summary: "Primary DB went away.", impact: "Checkout is down.", key_facts: ["At 12:01 the database refused connections", "The connection pool was exhausted"] },
   severity: { severity: "high", confidence: "medium", rationale: "Errors on every checkout request." },
   causes: { security_causes: ["Credential stuffing load. Evidence: 429s from one ASN"], reliability_causes: ["Pool exhausted. Evidence: pool exhausted"] },
   checklist: { p0: ["Fail over to the replica"], p1: ["Raise pool size"], p2: [], p3: ["Add pool saturation alert"] },

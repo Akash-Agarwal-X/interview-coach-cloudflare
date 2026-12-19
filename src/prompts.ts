@@ -26,7 +26,7 @@ const JSON_ONLY = "Reply with ONLY a JSON object that matches the requested sche
 
 export const SUMMARY_SYSTEM = `You are an incident triage analyst. Summarise the incident described in the evidence.
 ${RULES}
-"title" is under 12 words. "summary" is 2-3 sentences. "impact" is who or what is affected, as far as the evidence shows. "key_facts" are 3-6 short facts (timestamps, services, error codes) taken from the evidence.
+"title" is under 12 words and names the affected service and the symptom, for example "Checkout API timeouts after a failed deploy". "summary" is 2-3 sentences. "impact" is who or what is affected, as far as the evidence shows. "key_facts" are 3-6 facts taken from the evidence. Each fact is one complete sentence that says what happened and includes the timestamp, service name or error code it comes from. Never use a bare token such as a timestamp or an error code on its own as a fact.
 ${JSON_ONLY}`;
 
 export const ASSESSMENT_SYSTEM = `You are an incident triage analyst. Assess severity from the evidence and the summary.

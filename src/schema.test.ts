@@ -47,12 +47,17 @@ describe("isJsonModeError", () => {
 });
 
 describe("validators", () => {
-  const summary = { title: " DB outage ", summary: "Primary failed.", impact: "Checkout down.", key_facts: ["12:01 timeout", "  ", 7] };
+  const summary = { title: " DB outage ", summary: "Primary failed.", impact: "Checkout down.", key_facts: ["At 12:01 the db timed out", "  ", 7] };
 
   it("validateSummary trims, drops non-strings and blanks, and caps lengths", () => {
-    expect(validateSummary(summary)).toEqual({ title: "DB outage", summary: "Primary failed.", impact: "Checkout down.", keyFacts: ["12:01 timeout"] });
+    expect(validateSummary(summary)).toEqual({ title: "DB outage", summary: "Primary failed.", impact: "Checkout down.", keyFacts: ["At 12:01 the db timed out"] });
     const long = validateSummary({ ...summary, title: "x".repeat(500) });
     expect(long.title).toHaveLength(120);
+  });
+  it("validateSummary drops fragments (seen live: ':401', a bare timestamp) and keeps sentences", () => {
+    const v = validateSummary({ ...summary, key_facts: ["2026-12-18T10:00:01Z", ":auth-svc", ":401", "auth-svc returned 401 for user admin", "max=20"] });
+    expect(v.keyFacts).toEqual(["auth-svc returned 401 for user admin"]);
+    expect(() => validateSummary({ ...summary, key_facts: ["2026-12-18T10:00:01Z", ":401"] })).toThrow(SchemaError);
   });
   it("validateSummary rejects missing fields and empty facts", () => {
     expect(() => validateSummary({ ...summary, title: "" })).toThrow(SchemaError);
@@ -89,7 +94,7 @@ describe("validators", () => {
 
 describe("assemble", () => {
   it("builds one flat report and only includes a notice when there is one", () => {
-    const s = validateSummary({ title: "T", summary: "S", impact: "I", key_facts: ["f"] });
+    const s = validateSummary({ title: "T", summary: "S", impact: "I", key_facts: ["The service failed at noon"] });
     const a = validateAssessment({ severity: "low", confidence: "high", rationale: "r" });
     const c = validateCauses({ security_causes: ["s"], reliability_causes: [] });
     const k = validateChecklist({ p0: ["a"], p1: [], p2: [], p3: [] });

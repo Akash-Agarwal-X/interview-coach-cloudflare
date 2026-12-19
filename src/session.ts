@@ -166,7 +166,7 @@ export class TriageSession extends DurableObject<Env> {
     }
     const text = collector.text.trim();
     if (text && epoch === this.epoch) {
-      this.addMessage("assistant", "reply", text, failed || !collector.done ? "partial" : "complete");
+      this.addMessage("assistant", "reply", text, failed || !collector.done || collector.truncated ? "partial" : "complete");
     }
   }
 

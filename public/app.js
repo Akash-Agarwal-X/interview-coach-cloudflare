@@ -367,7 +367,7 @@ async function send() {
     if (!reply.trim()) {
       bot.body.textContent = "The model sent no reply. Try again.";
       bot.wrap.classList.add("error");
-    } else if (!parser.done) {
+    } else if (!parser.done || parser.truncated) {
       bot.wrap.append(el("p", "note", "This reply was cut off."));
     }
     if (kind === "evidence") {

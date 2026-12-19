@@ -52,3 +52,9 @@ Assistant: built `public/` (index.html, app.js, lib.js, style.css, _headers) and
 
 Assistant: ran the three checks, reviewed the code against the security list, fixed what the review found, and reported the gaps.
 
+## Prompt 8
+
+> Deploy to Cloudflare (I'm logged in) and test it live with commands: a normal chat, a mid-stream cancel then reload, a triage run, a duplicate triage click, an empty-session triage, an oversized message, a cross-origin DELETE, and a retry after a failed run if you can force one. Report what worked and what didn't, fix what's broken, and redeploy.
+
+Assistant: deployed incident-triage and ran the live tests with curl. Found and fixed three bugs (numeric tokens from Workers AI were dropped or altered; key facts came back as fragments; replies cut off at the token limit were marked complete), redeployed, and re-verified. Forced-failure test ran on a throwaway copy, since deleted.
+
