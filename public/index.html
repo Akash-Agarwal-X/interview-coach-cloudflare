@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Incident &amp; AppSec Triage Assistant</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Incident &amp; AppSec Triage</h1>
+      <p class="tagline">Paste alerts, logs or a vulnerability report. Chat about it, then run a full triage.</p>
+    </div>
+    <button id="reset" type="button" class="ghost">Reset</button>
+  </header>
+
+  <noscript><p class="status error">This page needs JavaScript.</p></noscript>
+
+  <main class="layout">
+    <section class="chat" aria-labelledby="chat-h">
+      <h2 id="chat-h" class="sr">Conversation</h2>
+      <div id="log" class="log" role="log" aria-live="polite" tabindex="0"></div>
+      <p id="status" class="status" role="status"></p>
+
+      <form id="composer" class="composer">
+        <div class="kind" role="group" aria-label="What are you sending?">
+          <button id="kind-evidence" type="button" aria-pressed="false">Evidence</button>
+          <button id="kind-question" type="button" aria-pressed="true">Question</button>
+        </div>
+        <label for="input" class="sr">Message</label>
+        <textarea id="input" rows="4" autocomplete="off" spellcheck="false"
+          placeholder="Paste an alert, log excerpt or vulnerability report, or ask a question about it."></textarea>
+        <div class="row">
+          <span id="count" class="count"></span>
+          <span class="spacer"></span>
+          <button id="mic" type="button" class="ghost" hidden aria-pressed="false"
+            title="Dictation uses your browser's speech service. No audio is sent to this site.">Dictate</button>
+          <button id="send" type="submit">Send</button>
+        </div>
+        <p class="hint">Ctrl/Cmd + Enter to send. Long pastes switch to Evidence automatically.</p>
+      </form>
+    </section>
+
+    <section class="report-panel" aria-labelledby="report-h">
+      <div class="report-head">
+        <h2 id="report-h">Triage report</h2>
+        <button id="triage" type="button">Run triage</button>
+      </div>
+      <div id="report" class="report" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Don't paste passwords, keys or personal data. What you paste is sent to Cloudflare Workers AI (Llama 3.3) and stored for this session until you press Reset. Triage output lists hypotheses based only on what you pasted: verify before acting on it.</p>
+  </footer>
+</body>
+</html>

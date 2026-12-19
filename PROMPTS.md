@@ -40,3 +40,9 @@ Assistant: wrote `src/triage.ts` (the Workflow) and `src/steps.ts` (pure helpers
 
 Assistant: wrote `src/http.ts` (pure helpers) and `src/index.ts` (the Worker) with tests for both, including the routes run against a fake environment.
 
+## Prompt 6
+
+> Now build the frontend in public/: index.html, app.js, style.css, plus _headers with a strict CSP (no inline scripts) for the static files. Chat log with streaming replies, an Evidence/Question toggle that auto-selects Evidence for long pastes, the voice button (feature-detected, fills the textarea only), a Run triage button that polls the run, and a report view (severity badge, summary, causes, P0-P3 checklist, any notice). Render everything with textContent, never innerHTML. Handle reload (restore the session), reset, partial replies and failed runs. Summarize when done.
+
+Assistant: built `public/` (index.html, app.js, lib.js, style.css, _headers) and tests, including ones that run the real page code in jsdom against a fake server.
+
