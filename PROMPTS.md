@@ -28,3 +28,9 @@ Assistant: created the config, `src/schema.ts`, `src/prompts.ts` and their unit 
 
 Assistant: wrote `src/session.ts`, `src/runs.ts` (pure helpers), `src/env.ts` and `src/runs.test.ts`; typecheck and tests run.
 
+## Prompt 4
+
+> Now write src/triage.ts, the Workflow: load an evidence snapshot (stop with NonRetryableError on an empty session), then four model steps (summary, severity, root-cause hypotheses split into security and reliability, prioritized P0-P3 checklist), each using JSON Mode with the flat schemas, parse with parseModelJson, validate with the strict validators, retry per step with exponential backoff, and turn "JSON Mode couldn't be met" and validation failures into a clean user-facing failure message. Save the assembled result into the DO, and on any final failure record it as a failed run. Typecheck and test, then summarize.
+
+Assistant: wrote `src/triage.ts` (the Workflow) and `src/steps.ts` (pure helpers), tightened the prompts to treat earlier step output as untrusted too, and added tests including one that runs the whole Workflow against fakes.
+
