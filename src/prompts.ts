@@ -89,7 +89,8 @@ export function buildChatHistory(rows: ChatRow[], budget: number): { role: "user
   for (let i = rows.length - 1; i >= 0; i--) {
     const r = rows[i];
     if (!r) continue;
-    const content = r.role === "assistant" ? r.content : r.kind === "evidence" ? wrapEvidence(r.content) : neutralize(r.content);
+    // Earlier model replies are replayed too, and may have echoed hostile text from the evidence: strip fake tags from them as well.
+    const content = r.role === "assistant" ? neutralize(r.content) : r.kind === "evidence" ? wrapEvidence(r.content) : neutralize(r.content);
     if (out.length > 0 && used + content.length > budget) break;
     out.unshift({ role: r.role, content });
     used += content.length;

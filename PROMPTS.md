@@ -46,3 +46,9 @@ Assistant: wrote `src/http.ts` (pure helpers) and `src/index.ts` (the Worker) wi
 
 Assistant: built `public/` (index.html, app.js, lib.js, style.css, _headers) and tests, including ones that run the real page code in jsdom against a fake server.
 
+## Prompt 7
+
+> Run typecheck, all unit tests and wrangler deploy --dry-run. Fix whatever fails. Then review your own code against our security list (injection separation, safe DOM, headers, origin checks, caps, idempotency) and tell me honestly what is not covered by tests.
+
+Assistant: ran the three checks, reviewed the code against the security list, fixed what the review found, and reported the gaps.
+

@@ -221,9 +221,14 @@ export class TriageSession extends DurableObject<Env> {
     return { ok: true, created: true, run };
   }
 
-  /** Called by the Workflow when the report is ready. Returns false if the run is gone or already settled. */
+  /**
+   * Called by the Workflow when the report is ready. A run that was already
+   * reported as failed (only because it ran past the stale limit) is allowed
+   * to finish: a late, valid report is better than a timeout message.
+   * Returns false if the run is gone or already done.
+   */
   completeRun(runId: string, result: TriageResult): boolean {
-    const cursor = this.sql("UPDATE runs SET status = 'done', result = ?, error = NULL WHERE id = ? AND status = 'running'", JSON.stringify(result), runId);
+    const cursor = this.sql("UPDATE runs SET status = 'done', result = ?, error = NULL WHERE id = ? AND status != 'done'", JSON.stringify(result), runId);
     return cursor.rowsWritten > 0;
   }
 
